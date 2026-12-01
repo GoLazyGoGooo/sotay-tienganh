@@ -298,7 +298,14 @@ function allStructs(){return [...STRUCT.flatMap(g=>g.items.map(i=>({...i,g:g.id}
 const readings=()=>custom('r').sort((a,b)=>(b.created||0)-(a.created||0));
 
 const S={tab:'tu-vung',topic:'work',mode:'list',fi:0,flip:false,quiz:null,group:'tense',ri:null,q:'',ans:{},rans:{},rmode:'read',sp:{pi:0,res:null,retry:null},tr:{},trDraft:{}};
-const speak=t=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+/* American English voice */
+let VOICES=[];const VKEY='sotay-en-voice';
+const VPREF=['Google US English','Samantha','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Microsoft Ava','Microsoft Andrew','Alex','Ava','Allison','Microsoft Zira','Microsoft David'];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang))}catch(e){VOICES=[]}}
+function usVoice(){let n='';try{n=localStorage.getItem(VKEY)||''}catch(e){}return VOICES.find(v=>v.name===n)||VPREF.map(p=>VOICES.find(v=>v.name.startsWith(p))).find(Boolean)||VOICES[0]||null}
+function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=usVoice();if(v)u.voice=v;u.rate=rate;return u}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',()=>{const had=VOICES.length;loadVoices();if(!had&&VOICES.length&&S.tab==='bai-doc'&&S.rmode==='speak')render()})}catch(e){}
+const speak=t=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}speechSynthesis.speak(utter(t,.9))}catch(e){}};
 const spk=(t,l)=>`<button type="button" class="btn icon" data-act="speak" data-t="${esc(t)}" aria-label="${esc(l||'Nghe phát âm')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>`;
 const isK=w=>ST.prog.known.includes(w);
 const topicWords=()=>allWords().filter(w=>w.t===S.topic);
@@ -447,7 +454,8 @@ function listen({continuous,onInterim,onDone,onError}){
   REC=ctl;run();
 }
 const stopRec=()=>{if(REC)REC.stop()};
-function speakSlow(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.7;speechSynthesis.speak(u)}catch(e){}}
+function speakSlow(t){try{speechSynthesis.cancel();speechSynthesis.speak(utter(t,.7))}catch(e){}}
+const voicePick=()=>{const cur=usVoice();return VOICES.length>1?`<label class="kbd" style="display:flex;align-items:center;gap:6px">Giọng Mỹ <select id="voice-sel" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);font-size:14px;max-width:200px">${VOICES.map(v=>`<option ${cur&&cur.name===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`:''};
 const partText=(r,pi)=>pi==='all'?(r.p||[]).join('\n'):(r.p||[])[Math.min(+pi,(r.p||[]).length-1)]||'';
 const chipsFor=(r,cur,best,act)=>{const P=r.p||[];return `<div class="chips" role="tablist" aria-label="Chọn phần">${P.length>1?`<button class="chip" data-act="${act}" data-i="all" aria-current="${cur==='all'}">Cả bài${best.all!=null?`<small>${best.all}%</small>`:''}</button>`:''}${P.map((p,i)=>`<button class="chip" data-act="${act}" data-i="${i}" aria-current="${String(i)===String(cur)}">Đoạn ${i+1}${best[i]!=null?`<small>${best[i]}%</small>`:''}</button>`).join('')}</div>`};
 function speakView(r){
@@ -456,7 +464,7 @@ function speakView(r){
   const tokHtml=res?res.toks.map(t=>t.sp!=null?t.sp.replace(/\n/g,'<br><br>'):t.n?`<span class="tk ${t.st||'miss'}">${esc(t.raw)}</span>`:esc(t.raw)).join(''):esc(partText(r,pi)).replace(/\n/g,'<br><br>');
   const bad=res?res.toks.filter(t=>t.n&&t.st&&t.st!=='ok'):[],rt=S.sp.retry;
   return chipsFor(r,pi,best,'sp-para')+`<div class="sp"><p class="txt">${tokHtml}</p>
-  <div class="row"><button class="btn" data-act="sp-model">Nghe mẫu</button><button class="btn" data-act="sp-slow">Nghe chậm</button><span class="spacer"></span><button class="btn ${on?'rec':'pri'}" id="sp-rec" data-act="sp-rec">${on?'■ Dừng và chấm điểm':(res?'Đọc lại':'● Bắt đầu đọc')}</button></div>
+  <div class="row"><button class="btn" data-act="sp-model">Nghe mẫu</button><button class="btn" data-act="sp-slow">Nghe chậm</button>${voicePick()}<span class="spacer"></span><button class="btn ${on?'rec':'pri'}" id="sp-rec" data-act="sp-rec">${on?'■ Dừng và chấm điểm':(res?'Đọc lại':'● Bắt đầu đọc')}</button></div>
   <p class="live" id="sp-live" aria-live="polite">${esc(S.sp.msg||'')}</p></div>
   ${res?`<div class="big"><div><b class="main">${res.acc}</b><span>Điểm phát âm (trên 100)</span></div><div><b>${res.comp}%</b><span>Đọc đủ câu chữ</span></div><div><b>${res.wpm||'?'}</b><span>Từ mỗi phút (tự nhiên khoảng 120 đến 150)</span></div></div>
   <div class="legend"><span><span class="tk ok">xanh</span> đúng</span><span><span class="tk near">vàng</span> gần đúng</span><span><span class="tk bad">đỏ</span> đọc sai</span><span><span class="tk miss">gạch</span> bỏ sót</span></div>
@@ -785,7 +793,7 @@ view.addEventListener('click',e=>{
   render();
 });
 view.addEventListener('input',e=>{const t=e.target;if(t.id==='tr-input'){S.trDraft[S.tr.rid+':'+S.tr.pi]=t.value;return}if(t.id&&t.id.startsWith('in-')){const id=t.dataset.id;S.ans[id]=Object.assign(S.ans[id]||{},{v:t.value})}});
-view.addEventListener('change',e=>{const t=e.target;if(t.dataset.act!=='ans')return;const A=S.rans[S.ri]||{picks:{},sub:false};A.picks[t.dataset.i]=+t.dataset.j;S.rans[S.ri]=A;render()});
+view.addEventListener('change',e=>{const t=e.target;if(t.id==='voice-sel'){try{localStorage.setItem(VKEY,t.value)}catch(x){}speakSlow('Hello, this is my American English voice.');return}if(t.dataset.act!=='ans')return;const A=S.rans[S.ri]||{picks:{},sub:false};A.picks[t.dataset.i]=+t.dataset.j;S.rans[S.ri]=A;render()});
 view.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,i=allStructs().find(x=>x.id===f.dataset.id);if(!i)return;
   const v=f.querySelector('input').value,ok=i.a.some(x=>norm(x)===norm(v));
