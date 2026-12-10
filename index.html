@@ -153,14 +153,51 @@ mark.h{color:#15171c;border-radius:3px;padding:0 1px;cursor:pointer}
 .fix .heard{color:var(--mute);font-size:14px;flex:1 1 140px}
 .fix .r-ok{color:var(--ok);font-weight:600;font-size:14px}.fix .r-no{color:var(--bad);font-weight:600;font-size:14px}
 .backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.atr{color:var(--mute);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;margin:-.3em 0 .7em;padding:8px 12px;border-left:3px solid var(--blueink);background:var(--soft);border-radius:0 8px 8px 0}
 .dlg textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace}
+/* ---------- Theme toggle ---------- */
+.theme-toggle{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);border-radius:50%;width:38px;height:38px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s;flex-shrink:0}
+.theme-toggle:hover{background:rgba(255,255,255,.25);transform:scale(1.08)}
+.theme-toggle:active{transform:scale(.95)}
+/* ---------- Christmas 2026 ---------- */
+.snowfield{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#fff;font-size:14px;opacity:.85;animation:fall linear infinite,sway ease-in-out infinite alternate;filter:drop-shadow(0 0 2px rgba(255,255,255,.4))}
+@keyframes fall{0%{transform:translateY(-20px)}100%{transform:translateY(calc(100vh + 20px))}}
+@keyframes sway{0%{margin-left:-20px}100%{margin-left:20px}}
+.xmas-lights{display:flex;justify-content:center;align-items:center;gap:0;overflow:hidden;padding:0;margin:0;height:20px;position:relative}
+.xmas-lights::before{content:'';position:absolute;top:6px;left:0;right:0;height:1.5px;background:rgba(255,255,255,.15);border-radius:1px}
+.xmas-lights i{display:inline-block;width:7px;height:7px;border-radius:50%;animation:twinkle 2s ease-in-out infinite alternate;flex-shrink:0;margin:0 5px;position:relative;top:1px}
+.xmas-lights i:nth-child(4n+1){background:#ff6b6b;box-shadow:0 0 6px 2px rgba(255,107,107,.6);animation-delay:0s}
+.xmas-lights i:nth-child(4n+2){background:#ffd43b;box-shadow:0 0 6px 2px rgba(255,212,59,.6);animation-delay:.5s}
+.xmas-lights i:nth-child(4n+3){background:#69db7c;box-shadow:0 0 6px 2px rgba(105,219,124,.6);animation-delay:1s}
+.xmas-lights i:nth-child(4n){background:#74c0fc;box-shadow:0 0 6px 2px rgba(116,192,252,.6);animation-delay:1.5s}
+@keyframes twinkle{0%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1)}100%{opacity:.4;transform:scale(.8)}}
+.xmas-banner{text-align:center;padding:6px 0 2px;font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.5px}
+.xmas-banner span{margin:0 4px}
+/* Floating 3D ornaments */
+.xornaments{position:fixed;inset:0;pointer-events:none;z-index:49;overflow:hidden;perspective:1000px}
+.xorn{position:absolute;font-size:28px;transform-style:preserve-3d;filter:drop-shadow(0 4px 14px rgba(0,0,0,.2))}
+.xorn.anim-a{animation:xfloatA ease-in-out infinite alternate}
+.xorn.anim-b{animation:xfloatB ease-in-out infinite alternate}
+.xorn.anim-c{animation:xfloatC ease-in-out infinite alternate}
+@keyframes xfloatA{0%{transform:translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)}25%{transform:translateY(-14px) rotateX(15deg) rotateY(-20deg) rotateZ(3deg) scale(1.06)}50%{transform:translateY(-6px) rotateX(-10deg) rotateY(25deg) rotateZ(-2deg) scale(1.1)}75%{transform:translateY(-18px) rotateX(20deg) rotateY(-15deg) rotateZ(4deg) scale(1.04)}100%{transform:translateY(4px) rotateX(-8deg) rotateY(10deg) rotateZ(-3deg) scale(.97)}}
+@keyframes xfloatB{0%{transform:translateY(0) rotateY(0deg) rotateX(0deg) scale(1)}33%{transform:translateY(-20px) rotateY(30deg) rotateX(-12deg) scale(1.08)}66%{transform:translateY(-8px) rotateY(-20deg) rotateX(18deg) scale(1.03)}100%{transform:translateY(6px) rotateY(15deg) rotateX(-6deg) scale(.95)}}
+@keyframes xfloatC{0%{transform:translateY(0) rotateZ(0deg) rotateY(0deg) scale(1)}50%{transform:translateY(-16px) rotateZ(8deg) rotateY(-25deg) scale(1.12)}100%{transform:translateY(2px) rotateZ(-5deg) rotateY(18deg) scale(.98)}}
+/* Golden sparkles */
+.sparkle-field{position:fixed;inset:0;pointer-events:none;z-index:48;overflow:hidden}
+.sparkle{position:absolute;width:4px;height:4px;background:radial-gradient(circle,#ffd700,#ffec80,transparent 70%);border-radius:50%;animation:spk ease-in-out infinite alternate}
+@keyframes spk{0%{opacity:0;transform:scale(.5) rotate(0deg)}50%{opacity:1;transform:scale(1.2) rotate(180deg)}100%{opacity:0;transform:scale(.6) rotate(360deg)}}
 @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}.side .lbl{display:none}.item{flex:none;border:1px solid var(--line)}.item.add{margin-bottom:0}.search{flex-basis:100%;order:-1;margin-bottom:0}}
 @media(max-width:520px){.two,.qrow{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
+<div class="sparkle-field" id="sparkles" aria-hidden="true"></div>
+<div class="xornaments" id="xorns" aria-hidden="true"></div>
+<div class="snowfield" id="snow" aria-hidden="true"></div>
 <header class="top"><div class="wrap">
+  <div class="xmas-banner">🎄<span>Merry Christmas</span>🎅<span>&</span>⭐<span>Happy New Year 2027!</span>🎄</div>
   <div class="brand">
-    <div><h1>GoLazy<mark>GoGo</mark> 🐶</h1><p class="sub">Mỗi ngày một chút: từ vựng, cấu trúc và bài đọc TOEIC.</p></div>
-    <div class="stats" id="stats"></div>
+    <div><h1>GoLazy<mark>GoGo</mark> 🎄</h1><p class="sub">A little every day goes a long way.</p></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stats" id="stats"></div><button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Dark / Light mode">🌙</button></div>
   </div>
   <div class="navrow">
     <nav class="tabs" role="tablist" id="tabs">
@@ -170,13 +207,30 @@ mark.h{color:#15171c;border-radius:3px;padding:0 1px;cursor:pointer}
     </nav>
     <div class="search"><input id="q" type="search" placeholder="Tìm từ, nghĩa, cấu trúc, bài đọc..." aria-label="Tìm kiếm"></div>
   </div>
-</div></header>
-<main><div class="wrap"><div id="view"></div><div class="backup"><button class="btn" id="bk-out">Sao lưu dữ liệu</button><button class="btn" id="bk-in">Khôi phục từ bản sao lưu</button></div><p class="note" id="savenote">Từ vựng và cấu trúc có sẵn là nội dung mẫu do Claude biên soạn.</p></div></main>
+</div><div class="xmas-lights" aria-hidden="true" id="xlights"></div></header>
+<main><div class="wrap"><div id="view"></div><div class="backup"><button class="btn pri" id="bk-auto">📁 Sao lưu tự động</button><button class="btn" id="bk-out">Sao lưu dữ liệu</button><button class="btn" id="bk-in">Khôi phục từ bản sao lưu</button></div><p class="note" id="savenote">Từ vựng và cấu trúc có sẵn là nội dung mẫu do Claude biên soạn.</p></div></main>
 <div class="hlbar" id="hlbar" hidden></div>
 <div class="ov" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mtitle"><form id="mform" novalidate></form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
 {
+/* ---------- Theme toggle ---------- */
+(function initTheme(){
+  const root=document.documentElement;
+  const btn=document.getElementById('themeBtn');
+  const saved=localStorage.getItem('sotay-theme');
+  if(saved){root.setAttribute('data-theme',saved);btn.textContent=saved==='dark'?'☀️':'🌙'}
+  else{const pref=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';root.setAttribute('data-theme',pref);btn.textContent=pref==='dark'?'☀️':'🌙'}
+  btn.addEventListener('click',function(){
+    const cur=root.getAttribute('data-theme')||'light';
+    const next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    localStorage.setItem('sotay-theme',next);
+    btn.textContent=next==='dark'?'☀️':'🌙';
+    document.querySelector('meta[name=theme-color]').content=next==='dark'?'#0f1116':'#127a4c';
+  });
+})();
+
 const VOCAB=[
 {id:'work',name:'Công việc',words:[
 ['deadline','/ˈded.laɪn/','n','hạn chót','We need to meet the deadline on Friday.'],
@@ -258,7 +312,7 @@ const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- storage: account (db) with browser fallback ---------- */
 const ST={items:{},prog:{known:[],done:[],read:{},speak:{},trans:{}}};
-let col=null,cloud=false;
+let col=null,cloud=false,autoFile=null,abT2;
 const LKEY='sotay-en-v2';
 try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){ST.items=d.items||{};ST.prog=Object.assign(ST.prog,d.prog||{})}else{const old=JSON.parse(localStorage.getItem('sotay-en')||'null');if(old)ST.prog={known:old.known||[],done:old.done||[],read:{},speak:{}}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify({items:ST.items,prog:ST.prog}))}catch(e){}};
@@ -268,13 +322,15 @@ function writeDoc(id,data){
   queues[id]=(queues[id]||Promise.resolve()).then(()=>data?col.doc(id).set(data):col.doc(id).delete()).catch(e=>{
     toast(e&&e.code==='quota_exceeded'?'Kho lưu trữ đã đầy, hãy xoá bớt bài đọc cũ.':'Chưa lưu được lên tài khoản, dữ liệu vẫn nằm trên trình duyệt này.')});
 }
-const putItem=(id,data)=>{ST.items[id]=data;writeDoc(id,data);render()};
-const delItem=id=>{delete ST.items[id];writeDoc(id,null);render()};
-const saveProg=()=>{writeDoc('progress',clone(ST.prog));stats()};
+const putItem=(id,data)=>{ST.items[id]=data;writeDoc(id,data);doAutoBackup();render()};
+const delItem=id=>{delete ST.items[id];writeDoc(id,null);doAutoBackup();render()};
+const saveProg=()=>{writeDoc('progress',clone(ST.prog));doAutoBackup();stats()};
+let SAMPLE=null;
 async function connect(){
   const C=window.claude;if(!C||!C.use)return setNote(false);
   let db=null,user=null,uid=null;
-  try{[db,user]=await Promise.all([C.use('db'),C.use('user')]);uid=user?await user.id():null}catch(e){}
+  try{[db,user,SAMPLE]=await Promise.all([C.use('db'),C.use('user'),C.use('sample').catch(()=>null)]);uid=user?await user.id():null}catch(e){}
+  if(SAMPLE)render();
   if(!db||!uid)return setNote(false);
   col=db.collection('data/users/'+uid);
   let first=true;const tm=setTimeout(()=>setNote(false,'Chưa kết nối được tài khoản, tạm lưu trên trình duyệt.'),10000);
@@ -299,7 +355,7 @@ function groups(){const list=STRUCT.map(g=>({id:g.id,name:g.name}));custom('s').
 function allStructs(){return [...STRUCT.flatMap(g=>g.items.map(i=>({...i,g:g.id}))),...custom('s').sort((a,b)=>(a.created||0)-(b.created||0))]}
 const readings=()=>custom('r').sort((a,b)=>(b.created||0)-(a.created||0));
 
-const S={tab:'tu-vung',topic:'work',mode:'list',fi:0,flip:false,quiz:null,group:'tense',ri:null,q:'',ans:{},rans:{},rmode:'read',sp:{pi:0,res:null,retry:null},tr:{},trDraft:{},tqv:{},tqErr:'',tqLoading:false,tqNeedKey:false};
+const S={tab:'tu-vung',topic:'work',mode:'list',fi:0,flip:false,quiz:null,group:'tense',ri:null,q:'',ans:{},rans:{},rmode:'read',sp:{pi:0,res:null,retry:null},tr:{},trDraft:{},tqv:{},tqErr:'',tqLoading:false,tqNeedKey:false,autoTr:false,atLoading:false};
 /* American English voice */
 let VOICES=[];const VKEY='sotay-en-voice';
 const VPREF=['Google US English','Samantha','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Microsoft Ava','Microsoft Andrew','Alex','Ava','Allison','Microsoft Zira','Microsoft David'];
@@ -410,8 +466,9 @@ function reading(){
   <div class="head"><div>${r.part?`<span class="lvl">${esc(r.part)}</span> `:''}${r.src?`<span class="kbd">${esc(r.src)}</span>`:''}<h2 style="margin-top:8px">${esc(r.t)}</h2></div><div class="row">${spk((r.p||[]).join(' '),'Nghe cả bài')}${acts(r,'r')}</div></div>
   <div class="seg" role="group" aria-label="Chế độ bài đọc" style="margin:-6px 0 18px">${[['read','Đọc hiểu'],['speak','Luyện đọc to'],['trans','Dịch bài']].map(m=>`<button data-act="rmode" data-m="${m[0]}" aria-pressed="${S.rmode===m[0]}">${m[1]}</button>`).join('')}</div>
   ${S.rmode==='speak'?speakView(r):S.rmode==='trans'?trView(r):`
+  <div class="row" style="margin:0 0 10px;gap:8px"><button class="btn${S.autoTr?' pri':''}" data-act="auto-tr" ${S.atLoading?'disabled':''}>${S.atLoading?'⏳ Đang dịch...':'🌐 Dịch tự động'}</button>${r.autoTr?`<button class="btn sm" data-act="auto-tr-clear">Xoá bản dịch</button>`:''}</div>
   <p class="hint">Bôi đen một đoạn chữ để tô sáng, nghe phát âm hoặc lưu thành từ mới. Bấm vào chỗ đã tô để bỏ.</p>
-  <article id="art">${(r.p||[]).map((p,i)=>`<p data-p="${i}">${hlPara(p,hls,i)}</p>`).join('')}</article>
+  <article id="art">${(r.p||[]).map((p,i)=>`<p data-p="${i}">${hlPara(p,hls,i)}</p>${S.autoTr&&r.autoTr&&r.autoTr[i]?`<p class="atr">${esc(r.autoTr[i])}</p>`:''}`).join('')}</article>
   ${hls.length?`<h2 style="font-size:22px;margin:24px 0 4px">Đã tô sáng (${hls.length})</h2><ul class="hllist">${hls.map((h,k)=>`<li><mark class="h h-${COLORS[h.c]?h.c:'y'}" style="cursor:default">${esc(((r.p||[])[h.p]||'').slice(h.s,h.e))}</mark><span></span><button class="btn sm" data-act="hlrm" data-k="${k}">Bỏ</button></li>`).join('')}</ul>`:''}
   ${tqSection(r)}
   <h2 style="font-size:24px;margin:28px 0 8px">Câu hỏi</h2>
@@ -506,13 +563,19 @@ function spRetry(k){
 const AIKEY='sotay-en-ai';
 const aiCfg=()=>{try{return JSON.parse(localStorage.getItem(AIKEY)||'{}')}catch(e){return {}}};
 const MODELS=['gemini-flash-latest','gemini-3.5-flash','gemini-2.5-flash'];
+const hasAI=()=>!!SAMPLE||!!aiCfg().key;
+async function aiJSON(prompt){
+  if(SAMPLE){try{const v=await SAMPLE.json(prompt,{modelTier:'quick'});if(v&&typeof v==='object')return v;const t=await SAMPLE(prompt+'\nReply with the JSON object only.',{modelTier:'quick'});return JSON.parse(String(t.text||'').replace(/^```(json)?|```$/g,'').trim())}
+    catch(e){if(e&&e.code==='rate_limited')throw {msg:'Claude đang bận, thử lại sau ít phút.'};if(!aiCfg().key)throw {msg:e&&e.code==='not_granted'?'Chưa được phép dùng AI ở trang này.':'AI chưa trả lời được, thử lại nhé.'}}}
+  return gemini(prompt);
+}
 async function gemini(prompt){
   const c=aiCfg();if(!c.key)throw {msg:'Chưa có API key.'};
   const list=[...new Set([c.model,...MODELS].filter(Boolean))];let last=null;
   for(const m of list){
     let res;
     try{res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})})}
-    catch(e){throw {msg:'Không gọi được Gemini. Tính năng này chỉ chạy trên trang tên miền riêng, và cần có mạng.'}}
+    catch(e){throw {msg:location.protocol==='https:'&&!/claude/.test(location.hostname)?'Không kết nối được Gemini. Kiểm tra mạng rồi thử lại.':'Không kết nối được Gemini từ chỗ này. Nếu bạn đang xem bản xem trước trong Claude, hãy mở trang golazygogooo.github.io/sotay-tienganh để dùng tính năng AI.'}}
     if(res.status===404){last={msg:'Không tìm thấy model '+m+'.'};continue}
     if(res.status===400||res.status===401||res.status===403)throw {msg:'API key không hợp lệ hoặc chưa được bật. Hãy kiểm tra lại trong Cài đặt AI.'};
     if(res.status===429)throw {msg:'Đã hết lượt miễn phí tạm thời của Gemini, thử lại sau ít phút.'};
@@ -541,7 +604,7 @@ LEARNER'S VIETNAMESE TRANSLATION:
 const num=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
 function trView(r){
   if(S.tr.rid!==r.id)S.tr={rid:r.id,pi:(r.p||[]).length>1?'all':0,loading:false,err:''};
-  const pi=S.tr.pi,best=(ST.prog.trans||{})[r.id]||{},saved=(r.tr||{})[pi]||null,res=saved&&saved.res,hasKey=!!aiCfg().key;
+  const pi=S.tr.pi,best=(ST.prog.trans||{})[r.id]||{},saved=(r.tr||{})[pi]||null,res=saved&&saved.res,hasKey=hasAI();
   const draft=S.trDraft[r.id+':'+pi]??(saved?saved.text:'');
   const en=partText(r,pi);
   return chipsFor(r,pi,best,'tr-para')+`<div class="sp"><p class="txt" lang="en">${esc(en).replace(/\n/g,'<br><br>')}</p>
@@ -554,16 +617,16 @@ function trView(r){
   ${(res.errors||[]).length?`<h2 style="font-size:22px;margin:20px 0 0">Chỗ cần sửa (${res.errors.length})</h2><ul class="fix">${res.errors.slice(0,8).map(e=>`<li style="display:block"><div><b lang="en">${esc(e.en)}</b></div>${e.user?`<div class="heard">Bạn dịch: <s>${esc(e.user)}</s></div>`:'<div class="heard">Bạn bỏ sót ý này</div>'}<div class="kbd">${esc(e.problem)}</div><div><span class="r-ok">Nên dịch:</span> ${esc(e.fix)}</div></li>`).join('')}</ul>`:''}
   ${res.suggestion?`<details style="max-width:70ch;margin-top:16px"><summary class="btn" style="display:inline-flex;align-items:center">Xem bản dịch gợi ý</summary><p style="font-size:17px;margin-top:10px;white-space:pre-line">${esc(res.suggestion)}</p></details>`:''}
   ${(res.vocab||[]).length?`<h2 style="font-size:22px;margin:20px 0 0">Từ nên học</h2><ul class="fix">${res.vocab.slice(0,6).map(v=>`<li><span class="fw">${esc(v.en)}</span><span class="heard">${esc(v.vi)}</span><button class="btn sm" data-act="speak" data-t="${esc(v.en)}">Nghe</button><button class="btn sm" data-act="tr-save" data-w="${esc(v.en)}" data-v="${esc(v.vi)}">Lưu từ</button></li>`).join('')}</ul>`:''}
-  <p class="kbd">Chấm bởi Gemini lúc ${esc(new Date(saved.at).toLocaleString('vi-VN'))}. Điểm do AI đưa ra nên chỉ mang tính tham khảo.</p>`
+  <p class="kbd">Chấm bởi AI lúc ${esc(new Date(saved.at).toLocaleString('vi-VN'))}. Điểm do AI đưa ra nên chỉ mang tính tham khảo.</p>`
   :`<p class="kbd" style="max-width:70ch;margin-top:12px">Dịch đoạn văn sang tiếng Việt rồi bấm “Chấm điểm”. AI sẽ chấm theo độ đúng nghĩa, đủ ý và tự nhiên, chỉ ra chỗ dịch sai và gợi ý cách dịch tốt hơn.</p>`}`;
 }
 async function trGrade(){
   const r=curReading();if(!r)return;const pi=S.tr.pi,vi=($('#tr-input')||{}).value||'';
-  if(!aiCfg().key)return openAi();
+  if(!hasAI())return openAi();
   if(!vi.trim()){S.tr.err='Hãy viết bản dịch trước khi chấm.';return render()}
   S.tr.loading=true;S.tr.err='';render();
   try{
-    const j=await gemini(trPrompt(partText(r,pi),vi.trim()));
+    const j=await aiJSON(trPrompt(partText(r,pi),vi.trim()));
     const res={score:num(j.score),accuracy:num(j.accuracy),completeness:num(j.completeness),naturalness:num(j.naturalness),summary:String(j.summary||'').slice(0,600),
       errors:(Array.isArray(j.errors)?j.errors:[]).slice(0,8).map(e=>({en:String(e.en||'').slice(0,300),user:String(e.user||'').slice(0,300),problem:String(e.problem||'').slice(0,400),fix:String(e.fix||'').slice(0,400)})),
       suggestion:String(j.suggestion||'').slice(0,6000),vocab:(Array.isArray(j.vocab)?j.vocab:[]).slice(0,6).map(v=>({en:String(v.en||'').slice(0,80),vi:String(v.vi||'').slice(0,120)}))};
@@ -573,6 +636,35 @@ async function trGrade(){
   }catch(e){S.tr.err=(e&&e.msg)||'Không chấm được, thử lại sau.'}
   S.tr.loading=false;render();
 }
+/* ---------- auto-translate (Google Translate style) ---------- */
+const autoTrPrompt=(paragraphs)=>`Translate each English paragraph below into natural Vietnamese, preserving the paragraph order.
+Return ONLY a JSON object: {"translations":["Vietnamese paragraph 1","Vietnamese paragraph 2",...]}.
+Do NOT add any extra text or explanation. Keep the same number of items as paragraphs provided.
+
+${paragraphs.map((p,i)=>`[${i+1}] ${p}`).join('\n')}`;
+
+async function autoTranslate(){
+  const r=curReading();if(!r||!(r.p||[]).length)return;
+  if(r.autoTr){S.autoTr=!S.autoTr;return render()}
+  if(!hasAI())return openAi();
+  S.atLoading=true;render();
+  try{
+    const batch=[];for(let i=0;i<r.p.length;i+=10)batch.push(r.p.slice(i,i+10));
+    const all=[];
+    for(const b of batch){const j=await aiJSON(autoTrPrompt(b));all.push(...(Array.isArray(j.translations)?j.translations:Array.isArray(j)?j:[]))}
+    const nr=stripId(r);nr.autoTr=all.map(t=>String(t||'').trim()).slice(0,r.p.length);
+    while(nr.autoTr.length<r.p.length)nr.autoTr.push('');
+    S.autoTr=true;S.atLoading=false;putItem(r.id,nr);
+  }catch(e){S.atLoading=false;toast((e&&e.msg)||'Dịch tự động thất bại, thử lại sau.');render()}
+}
+
+/* ---------- auto-IPA generation ---------- */
+const ipaPrompt=w=>`Return ONLY a JSON object: {"ipa":"/phonetic/","pos":"part of speech abbreviation (n., v., adj., adv., phr., etc.)"} for this English word or phrase. Use IPA notation with slashes. Word: "${w}"`;
+async function autoIPA(word){
+  if(!word.trim()||!hasAI())return null;
+  try{const j=await aiJSON(ipaPrompt(word.trim()));return {ipa:String(j.ipa||'').trim(),pos:String(j.pos||'').trim()}}catch(e){return null}
+}
+
 function openAi(){
   const c=aiCfg();M={kind:'ai'};
   $('#mform').innerHTML=`<h2 id="mtitle">Cài đặt AI chấm dịch</h2>
@@ -594,7 +686,7 @@ Return ONLY a JSON object: {"options":[{"title": string, "score": integer 0-100 
 PASSAGE:
 """${t}"""`;
 async function genTitles(text){
-  const j=await gemini(tqPrompt(text));
+  const j=await aiJSON(tqPrompt(text));
   let o=(Array.isArray(j.options)?j.options:[]).slice(0,4).map(x=>({title:String(x.title||'').trim().slice(0,160),score:num(x.score),why:String(x.why||'').slice(0,400)})).filter(x=>x.title);
   if(o.length<4)throw {msg:'Gemini chưa tạo đủ 4 tiêu đề, bấm tạo lại nhé.'};
   o=shuffle(o);let best=0;o.forEach((x,i)=>{if(x.score>o[best].score)best=i});o[best].score=100;
@@ -617,16 +709,16 @@ function tqBoxForm(){
 const formText=()=>(($('#f-txt')||{}).value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n');
 async function tqGenForm(auto){
   const text=formText(),er=$('#ferr');if(M)M.autoFor=text;
-  if(auto&&!aiCfg().key){if(!$('#tq-key'))$('#tq-box').innerHTML=tqKeyBox();return}
+  if(auto&&!hasAI()){if(!$('#tq-key'))$('#tq-box').innerHTML=tqKeyBox();return}
   if(!text){er.textContent='Hãy dán nội dung bài đọc trước khi gợi ý tiêu đề.';return}
-  if(!aiCfg().key){$('#tq-box').innerHTML=tqKeyBox();return}
+  if(!hasAI()){$('#tq-box').innerHTML=tqKeyBox();return}
   er.textContent='';M.tqLoading=true;tqBoxForm();
   try{const t=await genTitles(text);if(!M)return;M.tq=t;M.tpick=null}catch(e){if(M)er.textContent=(e&&e.msg)||'Không tạo được tiêu đề, thử lại.'}
   if(M){M.tqLoading=false;tqBoxForm()}
 }
 async function tqGenView(){
   const r=curReading();if(!r)return;
-  if(!aiCfg().key){S.tqErr='';S.tqNeedKey=true;return render()}
+  if(!hasAI()){S.tqErr='';S.tqNeedKey=true;return render()}
   S.tqLoading=true;S.tqErr='';S.tqNeedKey=false;render();
   try{const t=await genTitles((r.p||[]).join('\n'));const cur=curReading();if(cur){const nr=stripId(cur);nr.tq=t;delete S.tqv[cur.id];S.tqLoading=false;putItem(cur.id,nr);return}}
   catch(e){S.tqErr=(e&&e.msg)||'Không tạo được tiêu đề, thử lại.'}
@@ -637,7 +729,26 @@ function tqSection(r){
   return `<h2 style="font-size:24px;margin:28px 0 4px">Chọn tiêu đề phù hợp nhất</h2>
   ${r.tq?`<div style="max-width:70ch">${tqHtml(r.tq,vp,'v')}</div>${vp!=null?`<div class="row" style="margin-top:6px"><button class="btn sm" data-act="tqv-redo">Làm lại</button><button class="btn sm" data-act="tqv-gen">${S.tqLoading?'Đang tạo...':'Tạo bộ tiêu đề mới'}</button></div>`:''}`
   :`<p class="kbd" style="max-width:70ch">AI đọc bài và đưa ra 4 tiêu đề. Bạn chọn tiêu đề đúng ý chính nhất, trang sẽ chấm điểm và giải thích từng lựa chọn.</p><button class="btn" data-act="tqv-gen" ${S.tqLoading?'disabled':''}>${S.tqLoading?'Đang tạo...':'✨ Tạo 4 tiêu đề để luyện'}</button>`}
-  ${S.tqNeedKey&&!aiCfg().key?tqKeyBox():''}<p class="res no" aria-live="polite">${esc(S.tqErr||'')}</p>`;
+  ${S.tqNeedKey&&!hasAI()?tqKeyBox():''}<p class="res no" aria-live="polite">${esc(S.tqErr||'')}</p>`;
+}
+
+/* ---------- auto-backup (File System Access API) ---------- */
+async function setupAutoBackup(){
+  try{
+    autoFile=await window.showSaveFilePicker({suggestedName:'golazygogo-backup.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});
+    toast('Đã bật sao lưu tự động! Dữ liệu sẽ tự lưu khi thay đổi.');doAutoBackup();
+  }catch(e){if(e.name!=='AbortError')toast('Trình duyệt chưa hỗ trợ sao lưu tự động.')}
+}
+function doAutoBackup(){
+  if(!autoFile)return;
+  clearTimeout(abT2);
+  abT2=setTimeout(async()=>{
+    try{
+      const w=await autoFile.createWritable();
+      await w.write(JSON.stringify({app:'sotay-en',v:2,at:new Date().toISOString(),items:ST.items,prog:ST.prog}));
+      await w.close();
+    }catch(e){autoFile=null;toast('Sao lưu tự động bị gián đoạn. Bấm "📁 Sao lưu tự động" để bật lại.')}
+  },2000);
 }
 
 /* ---------- backup ---------- */
@@ -671,6 +782,7 @@ function restore(txt){
 }
 $('#bk-out').addEventListener('click',openBackup);
 $('#bk-in').addEventListener('click',openRestore);
+$('#bk-auto').addEventListener('click',setupAutoBackup);
 function render(){
   hideBar();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
@@ -714,7 +826,23 @@ function openForm(kind,item,pre){
   }
   f.innerHTML=h+`<p class="err" id="ferr" aria-live="polite"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Huỷ</button><button type="submit" class="btn pri">${item?'Lưu thay đổi':'Thêm'}</button></div>`;
   $('#modal').hidden=false;if(kind==='r'){M.tq=item&&item.tq?clone(item.tq):null;M.tpick=item&&item.tq&&item.tq.picked!=null?item.tq.picked:null;tqBoxForm()}const first=f.querySelector(kind==='r'?'textarea':'input,textarea');first&&first.focus();
+  if(kind==='w'&&!item){const ww=$('#f-w').value.trim();if(ww)triggerAutoIPA(ww)}
 }
+function triggerAutoIPA(word){
+  const el=$('#f-ipa'),pe=$('#f-pos');if(!el)return;
+  el.placeholder='Đang tạo phiên âm...';
+  autoIPA(word).then(r=>{
+    if(!r)return;const e2=$('#f-ipa'),p2=$('#f-pos');
+    if(r.ipa&&e2&&!e2.value.trim()){e2.value=r.ipa;e2.placeholder='/.../';}
+    if(r.pos&&p2&&!p2.value){const lc=r.pos.replace(/\./g,'').toLowerCase();const m=POS.find(p=>p.toLowerCase().replace(/\./g,'')===lc);if(m)p2.value=m}
+  });
+}
+$('#modal').addEventListener('focusout',e=>{
+  if(e.target.id==='f-w'&&M&&M.kind==='w'){
+    const w=e.target.value.trim(),el=$('#f-ipa');
+    if(w&&el&&!el.value.trim())triggerAutoIPA(w);
+  }
+});
 function openDelete(id){
   const it=ST.items[id];if(!it)return;M={kind:'del',id};
   const name=it.type==='w'?it.w:it.t;
@@ -845,6 +973,8 @@ view.addEventListener('click',e=>{
   if(a==='ans')return;
   if(a==='rmode'){stopRec();S.rmode=b.dataset.m;return render()}
   if(a==='tr-para'){S.tr.pi=b.dataset.i==='all'?'all':+b.dataset.i;S.tr.err='';return render()}
+  if(a==='auto-tr')return autoTranslate();
+  if(a==='auto-tr-clear'){const r=curReading();if(r){const nr=stripId(r);delete nr.autoTr;S.autoTr=false;putItem(r.id,nr)}return}
   if(a==='tr-grade')return trGrade();
   if(a==='tqv-gen')return tqGenView();
   if(a==='tqv-redo'){S.tqv[S.ri]=null;return render()}
@@ -897,6 +1027,67 @@ document.addEventListener('keydown',e=>{
 addEventListener('scroll',()=>{if(!bar.hidden)hideBar()},{passive:true});
 addEventListener('hashchange',route);
 setNote(false);route();connect();
+
+/* ---------- Christmas effects ---------- */
+(function xmas(){
+  const expired=new Date()>new Date('2027-01-03');
+  // Generate lights
+  const lg=$('#xlights');if(lg&&!expired){const n=Math.ceil(innerWidth/17);for(let i=0;i<n;i++){const b=document.createElement('i');lg.appendChild(b)}}
+  // Snowfall
+  const sf=$('#snow');
+  if(sf&&!expired){
+    const flakes=['❄','❅','❆','✦','•'];
+    function mkFlake(){
+      const f=document.createElement('span');f.className='flake';
+      f.textContent=flakes[Math.random()*flakes.length|0];
+      const sz=8+Math.random()*14;f.style.fontSize=sz+'px';
+      f.style.left=Math.random()*100+'vw';
+      const dur=6+Math.random()*8;f.style.animationDuration=dur+'s,'+(.8+Math.random()*2)+'s';
+      f.style.animationDelay=Math.random()*dur+'s,'+Math.random()+'s';
+      f.style.opacity=.3+Math.random()*.6;
+      sf.appendChild(f);
+      setTimeout(()=>f.remove(),(dur+2)*1000);
+    }
+    for(let i=0;i<25;i++)setTimeout(mkFlake,i*300);
+    setInterval(mkFlake,800);
+  }
+  // Floating 3D ornaments
+  const orn=$('#xorns');
+  if(orn&&!expired){
+    const items=['🎄','🎁','⭐','🔔','🧦','🎀','❄️','🕯️','🦌','🍪'];
+    const positions=[[5,15],[88,10],[12,75],[82,70],[50,85],[3,45],[92,42],[45,8],[70,30],[20,40]];
+    const count=Math.min(window.innerWidth<600?5:8,positions.length);
+    const anims=['anim-a','anim-b','anim-c'];
+    for(let i=0;i<count;i++){
+      const el=document.createElement('span');el.className='xorn '+anims[i%3];
+      el.textContent=items[i%items.length];
+      const sz=22+Math.random()*18;el.style.fontSize=sz+'px';
+      el.style.left=positions[i][0]+'%';el.style.top=positions[i][1]+'%';
+      const fd=4+Math.random()*5;
+      el.style.animationDuration=fd+'s';
+      el.style.animationDelay=(Math.random()*fd)+'s';
+      el.style.opacity=.35+Math.random()*.3;
+      orn.appendChild(el);
+    }
+  }
+  // Golden sparkles
+  const spk=$('#sparkles');
+  if(spk&&!expired){
+    function mkSparkle(){
+      const s=document.createElement('span');s.className='sparkle';
+      const sz=2+Math.random()*5;s.style.width=sz+'px';s.style.height=sz+'px';
+      s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';
+      const dur=1.5+Math.random()*3;s.style.animationDuration=dur+'s';
+      s.style.animationDelay=Math.random()*dur+'s';
+      spk.appendChild(s);
+      setTimeout(()=>s.remove(),(dur*2+1)*1000);
+    }
+    for(let i=0;i<30;i++)setTimeout(mkSparkle,i*200);
+    setInterval(mkSparkle,500);
+  }
+  // Auto-remove after Jan 2
+  if(expired){[sf,lg,orn,spk].forEach(e=>{if(e)e.remove()});document.querySelectorAll('.xmas-banner').forEach(e=>e.remove())}
+})();
 }
 </script>
 </body></html>
