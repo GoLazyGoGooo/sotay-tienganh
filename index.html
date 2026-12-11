@@ -702,26 +702,25 @@ async function trGrade(){
   }catch(e){S.tr.err=(e&&e.msg)||'Không chấm được, thử lại sau.'}
   S.tr.loading=false;render();
 }
-/* ---------- auto-translate (Google Translate style) ---------- */
-const autoTrPrompt=(paragraphs)=>`Translate each English paragraph below into natural Vietnamese, preserving the paragraph order.
-Return ONLY a JSON object: {"translations":["Vietnamese paragraph 1","Vietnamese paragraph 2",...]}.
-Do NOT add any extra text or explanation. Keep the same number of items as paragraphs provided.
-
-${paragraphs.map((p,i)=>`[${i+1}] ${p}`).join('\n')}`;
-
+/* ---------- auto-translate (Google Translate free) ---------- */
+async function gtranslate(text){
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q='+encodeURIComponent(text);
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('Google Translate error '+res.status);
+  const j=await res.json();
+  return (j[0]||[]).map(s=>s[0]||'').join('');
+}
 async function autoTranslate(){
   const r=curReading();if(!r||!(r.p||[]).length)return;
   if(r.autoTr){S.autoTr=!S.autoTr;return render()}
-  if(!hasAI())return openAi();
   S.atLoading=true;render();
   try{
-    const batch=[];for(let i=0;i<r.p.length;i+=10)batch.push(r.p.slice(i,i+10));
     const all=[];
-    for(const b of batch){const j=await aiJSON(autoTrPrompt(b));all.push(...(Array.isArray(j.translations)?j.translations:Array.isArray(j)?j:[]))}
+    for(const p of r.p){all.push(await gtranslate(p))}
     const nr=stripId(r);nr.autoTr=all.map(t=>String(t||'').trim()).slice(0,r.p.length);
     while(nr.autoTr.length<r.p.length)nr.autoTr.push('');
     S.autoTr=true;S.atLoading=false;putItem(r.id,nr);
-  }catch(e){S.atLoading=false;toast((e&&e.msg)||'Dịch tự động thất bại, thử lại sau.');render()}
+  }catch(e){S.atLoading=false;toast('Dịch tự động thất bại, thử lại sau.');render()}
 }
 
 /* ---------- auto-IPA generation ---------- */
@@ -935,41 +934,64 @@ function route(){
   S.tab=next;render();
 }
 /* ---------- Santa karaoke ---------- */
-let _santaEl=null,_santaUtt=null;
+let _santaEl=null,_santaTimer=null;
+function _santaCleanup(){
+  if(_santaTimer){clearInterval(_santaTimer);_santaTimer=null}
+  document.querySelectorAll('.tk-active').forEach(e=>e.classList.remove('tk-active'));
+  if(_santaEl){_santaEl.style.transition='opacity .5s';_santaEl.style.opacity='0';setTimeout(()=>{if(_santaEl){_santaEl.remove();_santaEl=null}},600)}
+}
+function _santaMoveTo(span,container){
+  if(!span||!_santaEl)return;
+  document.querySelectorAll('.tk-active').forEach(e=>e.classList.remove('tk-active'));
+  span.classList.add('tk-active');
+  const r=span.getBoundingClientRect(),pr=container.getBoundingClientRect();
+  _santaEl.style.left=(r.left-pr.left+r.width/2-14)+'px';
+  _santaEl.style.top=(r.top-pr.top-34)+'px';
+}
 function santaKaraoke(text,container){
   try{speechSynthesis.cancel()}catch(e){}
+  _santaCleanup();
   /* wrap words in spans */
   const words=text.split(/(\s+)/);
   container.innerHTML=words.map((w,i)=>/^\s+$/.test(w)?w:`<span class="sk-w" data-si="${i}">${w.replace(/</g,'&lt;')}</span>`).join('');
   container.style.position='relative';
+  const spans=[...container.querySelectorAll('.sk-w')];
+  if(!spans.length)return;
   /* santa element */
-  if(_santaEl)_santaEl.remove();
   _santaEl=document.createElement('span');_santaEl.className='santa-k';_santaEl.textContent='🎅';
   _santaEl.style.position='absolute';_santaEl.style.left='0';_santaEl.style.top='-32px';
   container.appendChild(_santaEl);
+  /* boundary-based tracking */
   const u=utter(text,.85);
-  let lastSpan=null;
+  let gotBoundary=false,fbIdx=0;
   u.addEventListener('boundary',e=>{
     if(e.name!=='word')return;
+    gotBoundary=true;
+    if(_santaTimer){clearInterval(_santaTimer);_santaTimer=null}
     const ci=e.charIndex;let acc=0,target=null;
-    for(const sp of container.querySelectorAll('.sk-w')){
+    for(const sp of spans){
       const len=sp.textContent.length;
       if(acc<=ci&&ci<acc+len+2){target=sp;break}
       acc+=len;
-      const next=sp.nextSibling;if(next&&next.nodeType===3)acc+=next.textContent.length;
+      const nx=sp.nextSibling;if(nx&&nx.nodeType===3)acc+=nx.textContent.length;
     }
-    if(!target)return;
-    if(lastSpan)lastSpan.classList.remove('tk-active');
-    target.classList.add('tk-active');lastSpan=target;
-    const r=target.getBoundingClientRect(),pr=container.getBoundingClientRect();
-    _santaEl.style.left=(r.left-pr.left+r.width/2-14)+'px';
-    _santaEl.style.top=(r.top-pr.top-34)+'px';
+    if(target)_santaMoveTo(target,container);
   });
-  u.addEventListener('end',()=>{
-    if(lastSpan)lastSpan.classList.remove('tk-active');
-    if(_santaEl){_santaEl.style.transition='opacity .5s';_santaEl.style.opacity='0';setTimeout(()=>{if(_santaEl){_santaEl.remove();_santaEl=null}},600)}
-  });
-  _santaUtt=u;speechSynthesis.speak(u);
+  u.addEventListener('end',_santaCleanup);
+  u.addEventListener('error',_santaCleanup);
+  speechSynthesis.speak(u);
+  /* fallback timer: if no boundary fires within 500ms, use timer */
+  setTimeout(()=>{
+    if(gotBoundary||!_santaEl)return;
+    const wc=spans.length;
+    const msPerWord=Math.max(200,Math.round(60000/(0.85*150*1)));/* ~0.85 rate, ~150wpm base */
+    _santaMoveTo(spans[0],container);fbIdx=0;
+    _santaTimer=setInterval(()=>{
+      fbIdx++;
+      if(fbIdx>=wc){_santaCleanup();return}
+      _santaMoveTo(spans[fbIdx],container);
+    },msPerWord);
+  },500);
 }
 
 /* ---------- forms ---------- */
