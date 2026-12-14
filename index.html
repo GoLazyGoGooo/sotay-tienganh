@@ -248,7 +248,7 @@ mark.h{color:#fff;border-radius:3px;padding:0 1px;cursor:pointer}
 <header class="top"><div class="wrap">
   <div class="brand">
     <div><h1>GoLazy<mark>GoGo</mark> 🎄</h1><p class="sub">A little every day goes a long way.</p></div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stats" id="stats"></div><button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Dark / Light mode">☀️</button></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stats" id="stats"></div><span id="cloud-status" style="font-size:1.2em;opacity:.4;cursor:default" title="Đang kết nối...">☁️</span><button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Dark / Light mode">☀️</button></div>
   </div>
   <div class="navrow">
     <nav class="tabs" role="tablist" id="tabs">
@@ -263,6 +263,8 @@ mark.h{color:#fff;border-radius:3px;padding:0 1px;cursor:pointer}
 <div class="hlbar" id="hlbar" hidden></div>
 <div class="ov" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mtitle"><form id="mform" novalidate></form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
 {
 /* ---------- Theme toggle ---------- */
@@ -374,8 +376,78 @@ function writeDoc(id,data){
   queues[id]=(queues[id]||Promise.resolve()).then(()=>data?col.doc(id).set(data):col.doc(id).delete()).catch(e=>{
     toast(e&&e.code==='quota_exceeded'?'Kho lưu trữ đã đầy, hãy xoá bớt bài đọc cũ.':'Chưa lưu được lên tài khoản, dữ liệu vẫn nằm trên trình duyệt này.')});
 }
-const putItem=(id,data)=>{ST.items[id]=data;writeDoc(id,data);doAutoBackup();render()};
-const delItem=id=>{delete ST.items[id];writeDoc(id,null);doAutoBackup();render()};
+
+/* ---------- Firebase Community Library ---------- */
+let fbDB=null,fbReady=false;
+try{
+  firebase.initializeApp({databaseURL:'https://nganluoihoc-default-rtdb.asia-southeast1.firebasedatabase.app/'});
+  fbDB=firebase.database();
+  fbReady=true;
+}catch(e){console.warn('Firebase init failed:',e)}
+
+function fbRef(path){return fbDB?fbDB.ref(path):null}
+function fbSyncReading(id,data){
+  if(!fbDB)return;
+  const ref=fbRef('readings/'+id);
+  if(!ref)return;
+  if(data){
+    const clean={...data};delete clean.id;delete clean.custom;
+    ref.set(clean).catch(e=>console.warn('FB write fail:',e));
+  }else{
+    ref.remove().catch(e=>console.warn('FB delete fail:',e));
+  }
+}
+let fbListening=false;
+function fbListen(){
+  if(!fbDB||fbListening)return;fbListening=true;
+  const ref=fbRef('readings');if(!ref)return;
+  ref.on('value',snap=>{
+    const data=snap.val()||{};
+    let changed=false;
+    /* merge cloud readings into local */
+    Object.entries(data).forEach(([id,v])=>{
+      if(!v||v.type!=='r')return;
+      const local=ST.items[id];
+      /* cloud is newer or local doesn't have it */
+      if(!local||(v.updated||v.created||0)>(local.updated||local.created||0)){
+        ST.items[id]={...v,id};changed=true;
+      }
+    });
+    /* remove local readings that are gone from cloud (deleted by someone else) */
+    Object.entries(ST.items).forEach(([id,v])=>{
+      if(v&&v.type==='r'&&!data[id]){delete ST.items[id];changed=true}
+    });
+    if(changed){saveLocal();render()}
+    /* update cloud indicator */
+    const el=document.getElementById('cloud-status');
+    if(el){el.textContent='☁️';el.title='Đã kết nối thư viện cộng đồng';el.style.opacity='1'}
+  },err=>{
+    console.warn('FB listen error:',err);
+    const el=document.getElementById('cloud-status');
+    if(el){el.textContent='☁️';el.title='Mất kết nối cloud';el.style.opacity='.4'}
+  });
+}
+/* initial load + start listening */
+if(fbDB){
+  fbRef('readings').once('value').then(snap=>{
+    const data=snap.val()||{};
+    /* pull cloud readings into local */
+    Object.entries(data).forEach(([id,v])=>{
+      if(!v||v.type!=='r')return;
+      if(!ST.items[id])ST.items[id]={...v,id};
+      else if((v.updated||v.created||0)>(ST.items[id].updated||ST.items[id].created||0))ST.items[id]={...v,id};
+    });
+    /* push local readings that cloud doesn't have yet */
+    Object.entries(ST.items).forEach(([id,v])=>{
+      if(v&&v.type==='r'&&!data[id])fbSyncReading(id,v);
+    });
+    saveLocal();render();
+    fbListen();
+  }).catch(e=>{console.warn('FB initial load fail:',e);fbListen()});
+}
+
+const putItem=(id,data)=>{if(data&&data.type==='r')data.updated=Date.now();ST.items[id]=data;writeDoc(id,data);if(data&&data.type==='r')fbSyncReading(id,data);doAutoBackup();render()};
+const delItem=id=>{const was=ST.items[id];delete ST.items[id];writeDoc(id,null);if(was&&was.type==='r')fbSyncReading(id,null);doAutoBackup();render()};
 const saveProg=()=>{writeDoc('progress',clone(ST.prog));doAutoBackup();stats()};
 let SAMPLE=null;
 async function connect(){
@@ -396,7 +468,7 @@ async function connect(){
     ST.items=items;if(prog)ST.prog=Object.assign({known:[],done:[],read:{},speak:{},trans:{}},clone(prog));saveLocal();render();
   },()=>{clearTimeout(tm);col=null;setNote(false,'Mất kết nối tài khoản, đang lưu trên trình duyệt này.')});
 }
-function setNote(ok,msg){$('#savenote').textContent=(msg||(ok?'Dữ liệu được lưu vào tài khoản của bạn, mở ở máy khác vẫn còn.':'Dữ liệu đang lưu trên trình duyệt này, nhớ bấm Sao lưu dữ liệu định kỳ.'))+' Từ vựng và cấu trúc có sẵn là nội dung mẫu do Claude biên soạn.'}
+function setNote(ok,msg){$('#savenote').textContent=(msg||(ok?'Dữ liệu được lưu vào tài khoản của bạn, mở ở máy khác vẫn còn.':'Từ vựng & cấu trúc lưu trên trình duyệt này. Bài đọc được đồng bộ lên thư viện cộng đồng (☁️).'))+' Từ vựng và cấu trúc có sẵn là nội dung mẫu do Claude biên soạn.'}
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ---------- derived data ---------- */
